@@ -52,14 +52,7 @@ async function webClient(work) {
   }
   console.log("building it here, this takes a few minutes");
   // Same steps as build-web.sh, without needing bash.
-  const npx = join(NodePath.dirname(process.execPath), "node_modules/npm/bin/npx-cli.js");
-  const { packageManager } = JSON.parse(read(join(repo, "package.json")));
-  const pnpm = (...args) =>
-    run(process.execPath, [npx, "-y", packageManager.split("+")[0], ...args], {
-      cwd: repo,
-      stdio: ["ignore", "inherit", "inherit"],
-      env: { ...process.env, CI: "true", COREPACK_ENABLE_DOWNLOAD_PROMPT: "0" },
-    });
+  const pnpm = (...args) => Lib.pnpm(repo, args, { stdio: ["ignore", "inherit", "inherit"] });
   pnpm("install", "--frozen-lockfile", "--filter", ".", "--filter", "@t3tools/web...");
   pnpm("--filter", "@t3tools/web", "build");
   return join(repo, "apps/web/dist");
@@ -182,8 +175,21 @@ function assemble(official, client, out) {
   });
 }
 
+/** Whether the page shows something in Edge: a blank window must not be installed. */
+function opensInEdge(url, profile) {
+  const edge = join(
+    process.env["ProgramFiles(x86)"] ?? "",
+    "Microsoft/Edge/Application/msedge.exe",
+  );
+  if (!NodeFS.existsSync(edge)) return true;
+  return run(edge, [
+    ...["--headless=new", "--disable-gpu", "--no-first-run", `--user-data-dir=${profile}`],
+    ...["--virtual-time-budget=15000", "--dump-dom", url],
+  ]).includes("data-slot=");
+}
+
 /** Start the server on empty data, without any window, and load its first page. */
-async function smokeTest(dir) {
+async function smokeTest(dir, builtHere) {
   const tmp = NodeFS.mkdtempSync(join(NodeOS.tmpdir(), "t3-smoke-"));
   const port = await new Promise((resolve) => {
     const server = NodeNet.createServer().listen(0, "127.0.0.1", () => {
@@ -221,6 +227,11 @@ async function smokeTest(dir) {
       .then((html) => html.includes('id="root"'))
       .catch(() => false);
   }
+  // GitHub already opened a prebuilt interface in a browser.
+  if (ok && builtHere) {
+    ok = opensInEdge(`http://127.0.0.1:${port}/`, join(tmp, "edge"));
+    if (!ok) console.log("the page stays blank");
+  }
   if (child.exitCode === null)
     NodeChildProcess.spawnSync("taskkill", ["/PID", String(child.pid), "/T", "/F"], {
       windowsHide: true,
@@ -246,7 +257,7 @@ async function build(out) {
   const official = await officialApp(read(join(here, "BASE")).replace(/^v/, ""), work);
   assemble(official, client, join(out, "app"));
   console.log("3/4 test");
-  await smokeTest(join(out, "app"));
+  await smokeTest(join(out, "app"), client.startsWith(repo));
   remove(work);
   NodeFS.cpSync(here, join(out, "melvyn"), { recursive: true });
   // Written last: this file says that the build is complete and tested.

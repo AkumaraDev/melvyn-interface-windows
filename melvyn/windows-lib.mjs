@@ -41,6 +41,17 @@ export const powershell = (script, env = {}) =>
     ["-NoProfile", "-NonInteractive", "-Command", `$ErrorActionPreference = 'Stop'; ${script}`],
     { env: { ...process.env, ...env } },
   );
+/** pnpm in the version the code of `cwd` asks for. */
+export function pnpm(cwd, args, options = {}) {
+  const npx = join(NodePath.dirname(process.execPath), "node_modules/npm/bin/npx-cli.js");
+  const { packageManager } = JSON.parse(read(join(cwd, "package.json")));
+  return run(process.execPath, [npx, "-y", packageManager.split("+")[0], ...args], {
+    cwd,
+    // VP_GIT_HOOKS: installing must not add git hooks to this checkout, they would run on your commits.
+    env: { ...process.env, CI: "true", COREPACK_ENABLE_DOWNLOAD_PROMPT: "0", VP_GIT_HOOKS: "0" },
+    ...options,
+  });
+}
 export const read = (file) =>
   NodeFS.existsSync(file) ? NodeFS.readFileSync(file, "utf8").trim() : "";
 export const remove = (path) =>

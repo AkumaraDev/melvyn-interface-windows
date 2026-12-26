@@ -33,6 +33,16 @@ Ton PC exécute donc du nouveau code du dépôt de Melvyn sans te demander à ch
 
 Journal : `%LOCALAPPDATA%\t3code-melvyn\update.log`.
 
+### Les versions de T3 sans attendre Melvyn
+
+`node melvyn/auto-update-windows.mjs t3 on | off` (coupé par défaut)
+
+Ton PC ajoute alors lui-même chaque nouvelle version stable de T3 Code sous l'interface de Melvyn. Il faut Claude Code, connecté à ton compte, et 10 Go libres.
+
+- Quand T3 et l'interface ont changé les mêmes lignes, Claude les réunit. Il peut seulement lire et modifier une copie du code, pas lancer de commandes. Cela consomme ton forfait Claude.
+- Les types, les tests des composants, le démarrage de l'app et l'affichage de la page dans Edge sont vérifiés avant l'installation. Au moindre échec, ton app ne change pas. Après trois échecs, cette version est laissée à Melvyn.
+- Dès que Melvyn publie la même version, la sienne remplace ce travail.
+
 ## Modifier l'interface
 
 Change le code, fais un commit, ferme T3 Code Melvyn, puis lance `node melvyn/install-windows.mjs`. L'interface est construite sur ton PC quand le code diffère de celui de Melvyn.
