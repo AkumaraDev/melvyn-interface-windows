@@ -87,7 +87,10 @@ export function melvynBase(cwd) {
   }
 }
 
-/** Whether something else than these scripts and the docs differs from Melvyn's commit. */
+/**
+ * Whether something else than these scripts and the docs differs from Melvyn's commit.
+ * vite.config.ts only carries a fix for building on Windows: the interface GitHub built does not need it.
+ */
 export function interfaceChanged(cwd, base) {
   const files = [
     git(cwd, "diff", "--name-only", base),
@@ -96,5 +99,5 @@ export function interfaceChanged(cwd, base) {
   return files
     .join("\n")
     .split("\n")
-    .some((file) => file && !/^(melvyn\/|\.github\/|README\.md$)/.test(file));
+    .some((file) => file && !/^(melvyn\/|\.github\/|README\.md$|apps\/web\/vite\.config\.ts$)/.test(file));
 }

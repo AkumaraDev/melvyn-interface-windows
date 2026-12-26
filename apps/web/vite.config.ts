@@ -425,9 +425,11 @@ export default defineConfig(({ command, mode }) => {
         name: "t3-interface-icons",
         enforce: "pre",
         resolveId(id, importer) {
-          if (id !== "lucide-react" || !importer?.startsWith(`${import.meta.dirname}/src/`)) return;
+          // Vite's ids use "/" on Windows too, dirname does not.
+          const src = `${import.meta.dirname.replaceAll("\\", "/")}/src/`;
+          if (id !== "lucide-react" || !importer?.startsWith(src)) return;
           if (/\/(interfaceIcons|lucideIconByName)\.ts$/.test(importer)) return;
-          return `${import.meta.dirname}/src/lib/interfaceIcons.ts`;
+          return `${src}lib/interfaceIcons.ts`;
         },
       },
       bootstrapTitlePlugin(),
