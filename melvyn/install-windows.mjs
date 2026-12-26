@@ -160,6 +160,34 @@ function assemble(official, client, out) {
   );
   // t3code:// links stay with the official app.
   replaceOnce(main, "electron.app.setAsDefaultProtocolClient(options.renderer.scheme);", "");
+  // Except while signing in: the browser comes back through such a link, and only the app that asked can use it.
+  // If this app is killed in between, the official one takes its links back at its next start.
+  replaceOnce(
+    main,
+    "const attemptIds = /* @__PURE__ */ new WeakMap();",
+    `const attemptIds = /* @__PURE__ */ new WeakMap();
+	let linkOwner;
+	const borrowLinks = async () => {
+		const { scheme } = options.renderer;
+		const owner = await electron.app.getApplicationInfoForProtocol(scheme + "://").catch(() => void 0);
+		if (owner && owner.path.toLowerCase() !== process.execPath.toLowerCase()) linkOwner = owner.path;
+		electron.app.setAsDefaultProtocolClient(scheme);
+	};
+	const returnLinks = () => {
+		if (linkOwner) electron.app.setAsDefaultProtocolClient(options.renderer.scheme, linkOwner, []);
+		linkOwner = void 0;
+	};`,
+  );
+  replaceOnce(
+    main,
+    "clearTimeout(pendingOAuthFlow.timeout);",
+    "clearTimeout(pendingOAuthFlow.timeout);\n\t\treturnLinks();",
+  );
+  replaceOnce(
+    main,
+    "await electron.shell.openExternal(url);",
+    "await borrowLinks();\n\t\t\tawait electron.shell.openExternal(url);",
+  );
   // Own taskbar group and notifications.
   const boot = join(electron, "boot.cjs");
   NodeFS.writeFileSync(

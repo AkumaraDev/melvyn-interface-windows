@@ -18,7 +18,7 @@ node melvyn/auto-update-windows.mjs on
 « T3 Code Melvyn » est ensuite dans le menu Démarrer, à côté de l'app officielle.
 
 - L'installateur copie l'app officielle déjà présente sur le PC, ou télécharge la version officielle signée, puis modifie la copie. Il ne lance jamais l'installateur officiel.
-- L'app officielle, ses données (`~/.t3`), les liens `t3code://` et le PATH ne changent pas. La connexion à un compte T3 peut donc s'ouvrir dans l'app officielle.
+- L'app officielle, ses données (`~/.t3`), les liens `t3code://` et le PATH ne changent pas. Seule exception : pendant que tu te connectes à ton compte T3, l'app prend ces liens (3 minutes au plus), puis les rend à l'app officielle.
 - Les données sont dans `~/.t3-personal`. Les réglages existants, et un thème ou un skill que tu as modifié, sont gardés.
 
 ## Mises à jour automatiques
