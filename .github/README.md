@@ -1,45 +1,46 @@
-# Le T3 Code de Melvyn
+# L'interface de Melvyn, sur Windows
 
-Ma version de [T3 Code](https://github.com/pingdotgg/t3code), l'app open source de Theo qui pilote Claude Code et Codex avec tes abonnements. Même app, mon interface.
+> **Projet non officiel.** Il n'est ni affilié à T3 Tools, Inc., ni approuvé, ni maintenu par T3 Tools, Inc. C'est un fork non officiel basé sur le code source de T3 Code. L'app officielle est sur [t3.codes](https://t3.codes).
 
-## Ce qui change
-
-- Barre latérale : une ligne par chat, logo du modèle, statut en icône, archive au survol, projets vides masqués.
-- Sous-chats : `/sous-chat` lance plusieurs chats, rangés en arbre sous leur parent.
-- Zone de message compacte, avec le modèle, l'effort et les permissions juste en dessous.
-- Icônes Phosphor, thème sombre façon Claude Code, onglets du navigateur façon Chrome.
-- Images lues par l'agent affichées dans la conversation.
+[Melvynx/t3code-custom](https://github.com/Melvynx/t3code-custom) ne s'installe que sur Mac. Ce fork ajoute l'installateur Windows et les mises à jour automatiques sur Windows. L'interface, le thème, les réglages et `/sous-chat` sont ceux de Melvyn, sans changement : voir [melvyn/README.md](../melvyn/README.md).
 
 ## Installer
 
-Il faut un Mac, [Node.js](https://nodejs.org) 22 ou plus récent, Git, et Claude Code ou Codex déjà connecté.
+Il faut Windows 10 ou 11 (x64), Git, [Node.js](https://nodejs.org) 22 ou plus récent et 6 Go libres. Dans PowerShell :
 
-Colle ce prompt dans Claude Code ou Codex :
-
-```text
-Installe le T3 Code de Melvyn sur mon Mac.
-
-1. Vérifie que je suis sur macOS, que Git est installé et que Node.js est en version 22 ou plus. S'il manque quelque chose, dis-moi quoi et demande-moi avant de l'installer.
-2. Clone https://github.com/Melvynx/t3code-custom dans ~/t3code-melvyn avec `git clone --depth 1`. Si le dossier existe déjà, ne supprime rien : regarde ce que c'est et demande-moi.
-3. Lis melvyn/README.md et melvyn/install.sh, puis résume-moi en 3 lignes ce que le script va faire.
-4. Lance `melvyn/install.sh` depuis le dossier cloné. L'installation prend plusieurs minutes : laisse-la finir. En cas d'erreur, corrige la cause sur ma machine, sans toucher à mon T3 Code officiel ni à ~/.t3.
-5. Ouvre « T3 Code Melvyn » dans Applications et guide-moi pour connecter Claude ou Codex.
-6. Vérifie avec moi que le thème sombre est actif et que `/sous-chat` apparaît quand je tape `/`.
-
-Ensuite, demande-moi ce que je veux changer dans l'interface et modifie le code du dossier cloné pour moi.
+```powershell
+git clone -c core.longpaths=true --depth 20 https://github.com/AkumaraDev/melvyn-interface-windows "$HOME\t3code-melvyn"
+cd "$HOME\t3code-melvyn"
+node melvyn/install-windows.mjs
+node melvyn/auto-update-windows.mjs on
 ```
 
-Ou à la main :
+« T3 Code Melvyn » est ensuite dans le menu Démarrer, à côté de l'app officielle.
 
-```bash
-git clone --depth 1 https://github.com/Melvynx/t3code-custom ~/t3code-melvyn
-cd ~/t3code-melvyn && melvyn/install.sh
-```
+- L'installateur copie l'app officielle déjà présente sur le PC, ou télécharge la version officielle signée, puis modifie la copie. Il ne lance jamais l'installateur officiel.
+- L'app officielle, ses données (`~/.t3`), les liens `t3code://` et le PATH ne changent pas. La connexion à un compte T3 peut donc s'ouvrir dans l'app officielle.
+- Les données sont dans `~/.t3-personal`. Les réglages existants, et un thème ou un skill que tu as modifié, sont gardés.
 
-L'app s'installe à côté du T3 Code officiel, avec ses propres données dans `~/.t3-personal`. Détails et mise à jour : [melvyn/README.md](../melvyn/README.md).
+## Mises à jour automatiques
 
-Sur Windows ou Linux, l'installateur ne marche pas. Tu peux importer [le thème](../melvyn/themes/claude-code.json) dans le T3 Code officiel avec Settings → Appearance → Add theme.
+`node melvyn/auto-update-windows.mjs on [HH:MM] | off | status | now`
+
+Une tâche planifiée cherche une nouvelle version de Melvyn chaque jour (12:30 par défaut) et à l'ouverture de session. Seules les versions construites et testées par le GitHub de Melvyn sont proposées. La nouvelle app est démarrée une fois sur ton PC, puis installée quand T3 Code Melvyn est fermé. L'app précédente reste dans `%LOCALAPPDATA%\t3code-melvyn\previous-app`.
+
+Tes commits sont rejoués sur la nouvelle version. Des modifications sans commit, ou aux mêmes endroits que la nouvelle version, arrêtent la mise à jour et une notification te le dit.
+
+Ton PC exécute donc du nouveau code du dépôt de Melvyn sans te demander à chaque fois. Coupe-les si tu préfères mettre à jour à la main.
+
+Journal : `%LOCALAPPDATA%\t3code-melvyn\update.log`.
+
+## Modifier l'interface
+
+Change le code, fais un commit, ferme T3 Code Melvyn, puis lance `node melvyn/install-windows.mjs`. L'interface est construite sur ton PC quand le code diffère de celui de Melvyn.
+
+## Désinstaller
+
+`node melvyn/auto-update-windows.mjs off`, puis supprime `%LOCALAPPDATA%\Programs\T3 Code Melvyn`, `%LOCALAPPDATA%\t3code-melvyn`, `~\t3code-melvyn`, le raccourci du menu Démarrer et `~\.t3-personal` (tes conversations).
 
 ## Licence
 
-MIT, comme [T3 Code](../README.md), créé par T3 Tools Inc. Ce repo est une version personnelle, sans lien officiel avec eux.
+Le code source est sous [licence MIT](../LICENSE), copyright T3 Tools Inc. Les noms et logos T3 appartiennent à T3 Tools, Inc. : voir [TRADEMARK.md](../TRADEMARK.md).
